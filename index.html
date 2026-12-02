@@ -159,6 +159,8 @@
     .muted { color: var(--muted); font-size: 12px; }
     .err { min-height: 18px; color: var(--danger); font-size: 12px; margin-top: 8px; }
     .setgrp > .box { margin: 0 0 18px !important; }
+    details.adv > summary { cursor: pointer; padding: 4px 0; }
+    details.adv[open] > summary { margin-bottom: 6px; }
     @media (max-width: 520px) { #rpDaily label[for="reportDate"] { display: none; } }
     .setgrp.hide { display: none; }
     #setTabs button { flex: 1 1 auto; }
@@ -342,6 +344,7 @@
       <button role="tab" data-tab="produktivitas" aria-selected="false">Produktivitas</button>
       <button role="tab" data-tab="tutup" aria-selected="false">Buka/Tutup Kasir</button>
       <button role="tab" data-tab="biaya" aria-selected="false">Biaya &amp; Pendapatan Lain</button>
+      <button role="tab" data-tab="pengajuan" aria-selected="false">Pengajuan Pengeluaran</button>
       <button role="tab" data-tab="jurnal" aria-selected="false">Jurnal</button>
       <button role="tab" data-tab="laporan" aria-selected="false">Laporan</button>
       <button role="tab" data-tab="pengaturan" aria-selected="false">Pengaturan</button>
@@ -438,7 +441,7 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
           <input id="listSearch" class="search" placeholder="Cari nama, kode, atau brand" style="flex:2 1 200px;" />
           <select id="filterBrand" style="flex:1 1 140px;"></select>
-          <select id="filterStock" style="flex:1 1 140px;"><option value="">Semua stok</option><option value="low">Menipis &amp; habis</option><option value="nocost">Modal belum diisi</option><option value="needsinfo">Menunggu Stok Masuk / perlu dilengkapi / stok ditahan</option></select>
+          <select id="filterStock" style="flex:1 1 140px;"><option value="">Semua stok</option><option value="low">Menipis &amp; habis</option><option value="nocost">Modal belum diisi</option><option value="needsinfo">Perlu Stok Masuk / stok ditahan</option></select>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:6px 0;">
           <label class="muted" style="display:flex; align-items:center; gap:6px;"><input id="prodSelAll" type="checkbox" style="width:auto;" /> Pilih semua hasil</label>
@@ -882,6 +885,29 @@
         <div id="byList" style="margin-top:8px;"></div>
       </div>
     </section>
+    <section id="pengajuan" class="view">
+      <div class="box" id="erFormBox">
+        <h2>Ajukan pengeluaran operasional</h2>
+        <div class="muted" style="margin-bottom:8px;">Pengeluaran baru tercatat sebagai biaya setelah disetujui Administrator.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <label class="muted" style="flex:1 1 150px;">Tanggal pengeluaran<input id="erDate" type="date" /></label>
+          <label class="muted" style="flex:1 1 200px;">Kategori<select id="erCat"></select></label>
+          <label class="muted" style="flex:1 1 150px;">Nominal (Rp)<input id="erAmount" type="number" min="0" inputmode="numeric" /></label>
+        </div>
+        <label class="muted" style="display:block; margin-top:8px;">Keterangan / keperluan<textarea id="erNote" rows="2" maxlength="200" style="width:100%;" placeholder="mis. Beli lakban dan plastik packing"></textarea></label>
+        <div class="err" id="erMsg" role="alert"></div>
+        <button id="erSubmit" class="action success" style="margin-top:8px;">Ajukan</button>
+      </div>
+      <div class="box" style="margin-top:18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <h2 id="erTitle" style="margin:0;">Pengajuan</h2>
+          <select id="erStatus" aria-label="Filter status" style="max-width:200px;"><option value="">Semua status</option><option value="menunggu">Menunggu</option><option value="disetujui">Disetujui</option><option value="ditolak">Ditolak</option></select>
+        </div>
+        <div id="erStats" class="stats" style="margin-top:10px;"></div>
+        <div id="erList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
     <section id="jurnal" class="view">
       <div class="box">
         <div class="seg" id="jrMode" style="margin-bottom:12px;">
@@ -1046,7 +1072,10 @@
         <input id="storePhoneInput" maxlength="40" autocomplete="off" placeholder="mis. 0812 3456 7890" />
         <label class="blk" for="storeFooterInput">Teks penutup struk</label>
         <input id="storeFooterInput" maxlength="80" autocomplete="off" placeholder="Terima kasih" />
-        <label style="display:flex; align-items:center; gap:8px; margin-top:12px;"><input id="confirmPrintChk" type="checkbox" style="width:auto;" /> Minta konfirmasi sebelum mencetak struk</label>
+        <details class="adv" style="margin-top:12px;">
+          <summary><b>Lanjutan</b><span class="muted" style="font-weight:400;"> · bawaan sudah aktif, jarang perlu diubah</span></summary>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:10px;"><input id="confirmPrintChk" type="checkbox" style="width:auto;" /> Minta konfirmasi sebelum mencetak struk</label>
+        </details>
       </div>
       <div class="box" style="margin-top:18px;">
         <h2>Logo struk</h2>
@@ -1082,8 +1111,6 @@
           <span>Wajib buka kasir sebelum berjualan</span>
         </label>
         <div class="muted" style="margin-top:6px;">Bila dicentang, penjualan, refund, pembayaran piutang, serta DP, pelunasan, dan pengembalian DP pre order ditolak sampai kasir dibuka (isi modal awal) di tab Buka/Tutup Kasir.</div>
-      
-        <label style="display:flex; align-items:center; gap:8px; margin-top:10px;"><input id="singleShiftChk" type="checkbox" style="width:auto;" /> Hanya satu kasir yang boleh aktif (shift tidak boleh tumpang tindih)</label>
       </div>
       <div class="box" style="margin-top:18px;">
         <h2>Izin kasir</h2>
@@ -1093,11 +1120,6 @@
         <div class="muted" style="margin-top:6px;">Menerima pembayaran hutang selalu boleh dilakukan kasir. Refund hanya untuk transaksi milik kasir itu sendiri.</div>
       
         <label style="display:flex; align-items:center; gap:8px; margin-top:8px;"><input id="quickProductChk" type="checkbox" style="width:auto;" /> Kasir boleh membuat produk baru cepat dan menjual produk berstok habis yang sudah diambil</label>
-      </div>
-      <div class="box">
-        <h2>Stok &amp; harga beli</h2>
-        <div class="muted" style="margin-bottom:6px;">Berlaku saat mencatat Stok Masuk.</div>
-        <label style="display:flex; align-items:center; gap:8px; margin-top:6px;"><input id="holdWarnChk" type="checkbox" style="width:auto;" /> Beri peringatan dan opsi tahan stok baru saat harga beli berbeda dari stok lama</label>
       </div>
       <div class="box" style="margin-top:18px;">
         <h2>Poin member</h2>
@@ -1110,6 +1132,15 @@
         <button id="pcSave" class="action" style="margin-top:8px;">Simpan pengaturan poin</button>
         <div id="pcMsg" class="err"></div>
         <div class="muted">Poin didapat dari total bayar (setelah diskon dan tukar poin) pada transaksi bermember. Penukaran poin dihitung sebagai diskon dan tetap tidak boleh membuat harga di bawah harga eceran terendah. Refund mengembalikan poin secara proporsional.</div>
+      </div>
+      <div class="box">
+        <details class="adv">
+          <summary><b>Lanjutan</b><span class="muted" style="font-weight:400;"> · bawaan sudah aktif, jarang perlu diubah</span></summary>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:10px;"><input id="singleShiftChk" type="checkbox" style="width:auto;" /> Hanya satu kasir yang boleh aktif (shift tidak boleh tumpang tindih)</label>
+          <div class="muted" style="margin:2px 0 8px 28px; font-size:12px;">Mencegah dua kasir membuka shift pada saat yang sama.</div>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:6px;"><input id="holdWarnChk" type="checkbox" style="width:auto;" /> Beri peringatan dan opsi tahan stok baru saat harga beli berbeda dari stok lama</label>
+          <div class="muted" style="margin:2px 0 0 28px; font-size:12px;">Muncul saat Stok Masuk berharga beda dari stok lama yang masih ada.</div>
+        </details>
       </div>
       </div>
       <div class="setgrp hide" data-sgrp-box="akun">
@@ -1126,7 +1157,7 @@
         <h2>Kelola akun</h2>
         <div class="row" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <input id="cashierName" placeholder="Nama akun" style="flex:1 1 130px;" autocomplete="off" />
-          <select id="cashierRole" aria-label="Jenis akun" style="flex:1 1 150px;"><option value="kasir">Kasir</option><option value="owner">Owner (hanya lihat)</option></select>
+          <select id="cashierRole" aria-label="Jenis akun" style="flex:1 1 150px;"><option value="kasir">Kasir</option><option value="owner">Owner (hanya lihat)</option><option value="staff">Staff (ajukan pengeluaran)</option></select>
           <input id="cashierPin" inputmode="numeric" maxlength="12" placeholder="PIN kasir (4-12 angka)" style="flex:1 1 150px;" autocomplete="off" />
           <button id="addCashierBtn" class="action">Tambah akun</button>
         </div>
@@ -1209,7 +1240,8 @@ const SHEET_NAMES = {
   aktivitas: 'Log Aktivitas',
   buka_kasir: 'Buka Kasir',
   pendapatan_lain: 'Pendapatan Lain',
-  stok_keluar: 'Stok Keluar'
+  stok_keluar: 'Stok Keluar',
+  pengajuan: 'Pengajuan Pengeluaran'
 };
 
 const HEADERS = {
@@ -1220,12 +1252,12 @@ const HEADERS = {
   bayar_invoice: ['Key', 'Perangkat', 'No Invoice', 'Tanggal', 'Hari', 'Pencatat', 'Jumlah', 'Metode', 'Catatan', 'Sisa Sesudah', 'Bukti Bayar'],
   tutup_kasir: ['Key', 'Perangkat', 'No', 'Tanggal', 'Hari', 'Kasir', 'Periode Dari', 'Modal Awal', 'Penjualan Tunai', 'Penjualan QRIS', 'Penjualan Transfer', 'Penjualan Hutang', 'DP Hutang Tunai', 'Diskon', 'Refund', 'Refund Tunai', 'Bayar Hutang Tunai', 'Bayar Hutang Non-Tunai', 'Kas Seharusnya', 'Uang Fisik', 'Selisih', 'Setoran', 'Dibawa Shift Berikut', 'Catatan', 'No Buka', 'Waktu Buka', 'Status', 'Dihapus Pada', 'Dihapus Oleh'],
   retur_beli: ['Key', 'Perangkat', 'No', 'Tanggal', 'Hari', 'Pencatat', 'Supplier', 'No Invoice', 'Item', 'Nilai Retur', 'Potong Tagihan', 'Uang Dikembalikan', 'Metode', 'Alasan', 'Foto Retur'],
-  penjualan_item: ['Key', 'Perangkat', 'No', 'Tanggal', 'Hari', 'Kasir', 'Metode', 'Kode', 'Produk', 'Qty', 'Harga', 'Subtotal', 'Modal', 'Harga Normal', 'Diskon Item', 'Status', 'Dihapus Pada', 'Dihapus Oleh'],
+  penjualan_item: ['Key', 'Perangkat', 'No', 'Tanggal', 'Hari', 'Kasir', 'Metode', 'Kode', 'Produk', 'Qty', 'Harga', 'Subtotal', 'Modal', 'Harga Normal', 'Diskon Item', 'Status', 'Dihapus Pada', 'Dihapus Oleh', 'Qty Refund'],
   pre_order: ['Key', 'Perangkat', 'No', 'Tanggal', 'Hari', 'Kasir', 'Pelanggan', 'Telepon', 'Item', 'Total', 'DP Tersimpan', 'Perkiraan Datang', 'Status', 'Catatan', 'No Transaksi', 'Alasan Batal', 'DP Hangus'],
   dp_preorder: ['Key', 'Perangkat', 'No', 'No PO', 'Tanggal', 'Hari', 'Kasir', 'Jenis', 'Jumlah', 'Metode'],
   opname: ['Key', 'Perangkat', 'No', 'Tanggal', 'Hari', 'User', 'Produk Dihitung', 'Produk Selisih', 'Nilai Selisih', 'Catatan', 'Detail Selisih'],
   request_produk: ['Key', 'Perangkat', 'No', 'Tanggal', 'Hari', 'Kasir', 'Pelanggan', 'Telepon', 'Produk', 'Brand', 'Qty', 'Budget', 'Status', 'Catatan'],
-  katalog: ['Key', 'Perangkat', 'Kode', 'Produk', 'Brand', 'Kategori', 'Tipe', 'Harga', 'Stok', 'Gender', 'Keluarga Aroma', 'Kelompok', 'Deskripsi'],
+  katalog: ['Key', 'Perangkat', 'Kode', 'Produk', 'Brand', 'Harga', 'Stok', 'Deskripsi'],
   pesanan_online: ['Key', 'No', 'Tanggal', 'Pelanggan', 'Telepon', 'Item', 'Total', 'Layanan', 'Alamat', 'Ongkir', 'Pembayaran', 'Bukti Bayar', 'Status', 'Catatan', 'Referal', 'Komisi'],
   member: ['Key', 'Perangkat', 'Nama', 'Telepon', 'Tgl Lahir', 'Batas Hutang', 'Poin'],
   biaya: ['Key', 'Perangkat', 'No', 'Tanggal', 'Kategori', 'Dibayar dari', 'Jumlah', 'Catatan', 'Dicatat oleh'],
@@ -1236,7 +1268,8 @@ const HEADERS = {
   aktivitas: ['Key', 'Perangkat', 'Waktu', 'Pengguna', 'Aksi', 'Modul', 'Referensi', 'Detail'],
   buka_kasir: ['Key', 'Perangkat', 'No', 'Tanggal', 'Kasir', 'Modal Awal', 'Kas Shift Sebelumnya', 'Selisih', 'Catatan', 'Ditutup Dengan', 'Status', 'Dihapus Pada', 'Dihapus Oleh'],
   pendapatan_lain: ['Key', 'Perangkat', 'No', 'Tanggal', 'Kategori', 'Diterima di', 'Jumlah', 'Catatan', 'Dicatat oleh'],
-  stok_keluar: ['Key', 'Perangkat', 'No', 'Tanggal', 'Kode', 'Produk', 'Qty', 'Modal Satuan', 'Nilai', 'Alasan', 'Catatan', 'Dicatat oleh']
+  stok_keluar: ['Key', 'Perangkat', 'No', 'Tanggal', 'Kode', 'Produk', 'Qty', 'Modal Satuan', 'Nilai', 'Alasan', 'Catatan', 'Dicatat oleh'],
+  pengajuan: ['Key', 'Perangkat', 'No', 'Tanggal Pengeluaran', 'Diajukan', 'Pengaju', 'Kategori', 'Nominal', 'Keterangan', 'Status', 'Diputuskan Oleh', 'Waktu Putusan', 'Catatan Putusan', 'Dibayar Dari', 'No Biaya']
 };
 
 function doGet(e) {
@@ -1312,10 +1345,31 @@ function getSheet_(type) {
     sh.setFrozenRows(1);
   } else {
     var h2 = HEADERS[type];
+    migrateColumns_(sh, h2);
     var cur = sh.getRange(1, 1, 1, h2.length).getValues()[0];
     if (cur.join('|') !== h2.join('|')) sh.getRange(1, 1, 1, h2.length).setValues([h2]).setFontWeight('bold');
   }
   return sh;
+}
+
+// Jika susunan kolom lama bukan awalan dari susunan baru (ada kolom yang dihapus/diurutkan ulang),
+// pindahkan isi baris ke kolom yang benar menurut NAMA kolom, supaya data lama tidak bergeser.
+// Penambahan kolom di kanan tidak memerlukan pemindahan.
+function migrateColumns_(sh, head) {
+  var lastCol = sh.getLastColumn();
+  if (lastCol &lt; 1) return;
+  var old = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (x) { return String(x); });
+  var prefix = old.every(function (h, i) { return i &gt;= head.length || h === head[i]; }) &amp;&amp; old.length &lt;= head.length;
+  if (prefix) return;
+  var lastRow = sh.getLastRow();
+  if (lastRow &gt;= 2) {
+    var data = sh.getRange(2, 1, lastRow - 1, lastCol).getValues();
+    var out = data.map(function (r) {
+      return head.map(function (h) { var i = old.indexOf(h); return i &gt;= 0 ? r[i] : ''; });
+    });
+    sh.getRange(2, 1, lastRow - 1, head.length).setValues(out);
+  }
+  if (lastCol &gt; head.length) sh.getRange(1, head.length + 1, Math.max(lastRow, 1), lastCol - head.length).clearContent();
 }
 
 function clean_(v) {
@@ -1655,6 +1709,19 @@ function syncPut_(b) {
     <button id="tdeCancel" class="action ghost full" style="margin-top:8px;">Batal</button>
   </dialog>
 
+  <dialog id="erDialog">
+    <h2 id="erdTitle">Pengajuan</h2>
+    <div id="erdBody" class="muted" style="margin-bottom:8px; white-space:pre-line;"></div>
+    <label class="blk" for="erdPay">Dibayar dari</label>
+    <select id="erdPay"><option value="1-1100">Kas (tunai)</option><option value="1-1200">Bank / e-wallet</option></select>
+    <label class="blk" for="erdNote">Catatan putusan (wajib jika ditolak)</label>
+    <input id="erdNote" autocomplete="off" />
+    <div class="err" id="erdErr" role="alert"></div>
+    <button id="erdOk" class="action success full" style="margin-top:10px;">Setujui &amp; catat sebagai biaya</button>
+    <button id="erdNo" class="action danger full" style="margin-top:8px;">Tolak</button>
+    <button id="erdCancel" class="action ghost full" style="margin-top:8px;">Batal</button>
+  </dialog>
+
   <dialog id="holdDialog">
     <h2>Harga beli berbeda dari stok lama</h2>
     <div class="muted" style="margin-bottom:8px;">Stok lama masih ada dan harga beli invoice ini berbeda. Anda bisa menahan stok baru dulu: stok baru dan modal barunya baru aktif otomatis saat stok lama habis. Penjualan stok lama tetap memakai modal lama.</div>
@@ -1673,7 +1740,7 @@ function syncPut_(b) {
 
   <dialog id="quickDialog">
     <h2>Produk baru cepat</h2>
-    <div class="muted" style="margin-bottom:8px;">Untuk produk yang belum terdaftar tapi sudah mau dijual. (Produk yang sudah ada tapi stoknya habis: ketuk produknya di daftar, lalu pilih Jual sekarang.) Produk langsung masuk keranjang. Stoknya menjadi minus sampai Administrator mencatat Stok Masuk, dan produknya diberi tanda "Perlu dilengkapi".</div>
+    <div class="muted" style="margin-bottom:8px;">Untuk produk yang belum terdaftar tapi sudah mau dijual. (Produk yang sudah ada tapi stoknya habis: ketuk produknya di daftar, lalu pilih Jual sekarang.) Produk langsung masuk keranjang. Stoknya menjadi minus sampai Administrator mencatat Stok Masuk, dan produknya diberi tanda "Perlu Stok Masuk".</div>
     <label class="blk" for="qpName">Nama produk</label>
     <input id="qpName" autocomplete="off" />
     <label class="blk" for="qpBrand">Brand (opsional)</label>
@@ -2150,6 +2217,8 @@ function syncPut_(b) {
       singleShift: true,
       quickProduct: true,
       holdWarn: true,
+      expenseReqs: [],
+      ereqseq: 1,
       chartMetric: 'omzet',
       deletedTx: [],
       deletedRefunds: [],
@@ -2242,7 +2311,7 @@ function syncPut_(b) {
     const isViewer = () => !!currentUser && currentUser.role === 'viewer';
     const seesAll = () => !!currentUser && (currentUser.role === 'owner' || currentUser.role === 'viewer');
     const isViewerAcc = (u) => u.role === 'owner' || u.role === 'viewer';
-    const canAccess = (tab) => !!currentUser && (currentUser.role === 'owner' || (currentUser.role === 'viewer' ? !VIEWER_BLOCK_TABS.includes(tab) : KASIR_TABS.includes(tab)));
+    const canAccess = (tab) => !!currentUser && (currentUser.role === 'owner' || (currentUser.role === 'staff' ? tab === 'pengajuan' : (currentUser.role === 'viewer' ? !VIEWER_BLOCK_TABS.includes(tab) : KASIR_TABS.includes(tab))));
 
     function loadState() {
       try {
@@ -2261,6 +2330,7 @@ function syncPut_(b) {
           if (!Array.isArray(parsed.deletedRefunds)) state.deletedRefunds = [];
           if (!Array.isArray(parsed.deletedOpens)) state.deletedOpens = [];
           if (!Array.isArray(parsed.deletedClosings)) state.deletedClosings = [];
+          if (!Array.isArray(parsed.expenseReqs)) state.expenseReqs = [];
           if (!Array.isArray(parsed.closings)) state.closings = [];
           if (!Array.isArray(parsed.journals)) state.journals = [];
           if (!Array.isArray(parsed.supReturns)) state.supReturns = [];
@@ -2310,6 +2380,7 @@ function syncPut_(b) {
       if (!state.ownerPin) state.ownerPin = '1234';
       state.auth = Object.assign({ fails: 0, until: 0 }, (state.auth && typeof state.auth === 'object') ? state.auth : {});
       ensureRanges();
+      migratePend();
     }
 
     function persistState() {
@@ -2323,6 +2394,7 @@ function syncPut_(b) {
       ['supReturns', 'Retur supplier', (r) => r.no], ['closings', 'Tutup kasir', (r) => r.no], ['journals', 'Jurnal/Biaya', (r) => r.no],
       ['preorders', 'Pre order', (r) => r.no || r.id], ['requests', 'Request produk', (r) => r.no || r.id], ['opnames', 'Stok opname', (r) => r.no || r.id],
       ['shiftOpens', 'Buka kasir', (r) => r.no], ['stockOuts', 'Stok keluar', (r) => r.no], ['users', 'Akun kasir', (r) => r.id], ['affiliates', 'Afiliator', (r) => r.id], ['affPaid', 'Bayar komisi', (r) => r.id]
+      , ['expenseReqs', 'Pengajuan pengeluaran', (r) => r.no]
     ];
     const ACT_SECRET = ['pin', 'token', 'ownerPin', 'password'];
     let actPrev = null;
@@ -2483,18 +2555,27 @@ function syncPut_(b) {
         } else if (Number(h.minPrice) > 0) {
           p.minPrice = Math.min(Number(h.minPrice), Number(p.price) || Number(h.minPrice));
         }
-        delete p.needsInfo;
-        delete p.awaitStock;
+        delete p.pend;
         logAct('Stok hold aktif', 'Produk', p.name, h.qty + ' pcs dari ' + h.no + ' diaktifkan, modal ' + formatRp(h.cost) + (force ? ' (manual)' : ' (stok lama habis)'));
         n++;
       }
       if (p.holds && !p.holds.length) delete p.holds;
       return n;
     }
-    // tanda "Menunggu Stok Masuk" hanya berarti jika stok minus (ada penjualan yang belum dicatat Stok Masuk-nya); selain itu kembali ke awal
+    // tanda "Perlu Stok Masuk" (terjual saat stok habis) hanya berarti jika stok minus (ada penjualan yang belum dicatat Stok Masuk-nya); selain itu kembali ke awal
     function clearStaleAwait() {
+      migratePend();
       (state.products || []).forEach((p) => {
-        if (p.awaitStock && Number(p.stock || 0) >= 0) { delete p.awaitStock; delete p.awaitBy; delete p.awaitAt; }
+        if (p.pend && p.pend.why === 'habis' && Number(p.stock || 0) >= 0) delete p.pend;
+      });
+    }
+    // data lama memakai tiga isian terpisah (needsInfo/awaitStock + pelengkapnya); ubah menjadi satu penanda
+    function migratePend() {
+      (state.products || []).forEach((p) => {
+        if (p.needsInfo || p.awaitStock) {
+          if (!p.pend) p.pend = p.needsInfo ? { why: 'baru', by: p.quickBy || '', at: p.quickAt || '' } : { why: 'habis', by: p.awaitBy || '', at: p.awaitAt || '' };
+        }
+        ['needsInfo', 'awaitStock', 'quickBy', 'quickAt', 'awaitBy', 'awaitAt'].forEach((k) => { if (k in p) delete p[k]; });
       });
     }
     function releaseDueHolds() {
@@ -2531,21 +2612,6 @@ function syncPut_(b) {
       trackActivity();
       persistState();
       scheduleSync();
-    }
-
-    async function hashPin(pin) {
-      const text = state.lockSalt + ':' + pin;
-      try {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-      } catch (e) {
-        let hash = 2166136261 >>> 0;
-        for (let i = 0; i < text.length; i++) {
-          hash ^= text.charCodeAt(i);
-          hash = Math.imul(hash, 16777619);
-        }
-        return (hash >>> 0).toString(16);
-      }
     }
 
     function getProductById(id) {
@@ -2649,7 +2715,7 @@ function syncPut_(b) {
     }
 
     // ===== Produk baru cepat di Kasir =====
-    const sellsBelowZero = (p) => !!(p.needsInfo || p.awaitStock || cartAllow[p.id]);
+    const sellsBelowZero = (p) => !!(p.pend || cartAllow[p.id]);
     const canQuickProduct = () => !!currentUser && (currentUser.role === 'owner' || (currentUser.role === 'kasir' && state.quickProduct !== false));
     let oosId = null;
     function openOosDialog(id) {
@@ -2662,7 +2728,7 @@ function syncPut_(b) {
     function oosSell() {
       const p = getProductById(oosId);
       if (!p || !canQuickProduct() || !(Number(p.price) > 0)) { $('#oosDialog').close(); return; }
-      // izin hanya berlaku untuk keranjang ini; tanda "Menunggu Stok Masuk" baru dipasang setelah penjualan benar-benar tersimpan
+      // izin hanya berlaku untuk keranjang ini; tanda "Perlu Stok Masuk" baru dipasang setelah penjualan benar-benar tersimpan
       cartAllow[p.id] = true;
       cart[p.id] = (cart[p.id] || 0) + 1;
       saveState();
@@ -2695,7 +2761,7 @@ function syncPut_(b) {
       do { code = 'P' + String(n).padStart(3, '0'); n++; } while (used.has(code.toLowerCase()));
       state.products.push({
         id, code, name, brand, supplier: '', description: '', cost, price, minPrice: price, minStock: 0, stock: 0,
-        needsInfo: true, quickBy: currentUser.name, quickAt: nowLabel()
+        pend: { why: 'baru', by: currentUser.name, at: nowLabel() }
       });
       cart[id] = qty;
       saveState();
@@ -2736,7 +2802,7 @@ function syncPut_(b) {
           '<b>' + escapeHtml(p.name) + '</b>' +
           (p.brand ? '<span>' + escapeHtml(p.brand) + '</span>' : '') +
           '<span>' + escapeHtml(p.code) + ' · ' + (Number(p.price) > 0 ? formatRp(p.price) : 'Belum ada harga') + (isOwnerView && Number(p.price) > 0 && Number(p.cost) > 0 ? ' · Margin ' + ((Number(p.price) - Number(p.cost)) / Number(p.price) * 100).toFixed(0) + '%' : '') + '</span>' +
-          '<span>' + (p.holds && p.holds.length ? '<span class="pill y">Stok baru ditahan ' + p.holds.reduce((a, h) => a + Number(h.qty), 0) + '</span> ' : '') + (sellsBelowZero(p) ? '<span class="pill y">' + (p.needsInfo ? 'Perlu dilengkapi' : 'Menunggu Stok Masuk') + (Number(p.stock || 0) ? ' · Stok ' + p.stock : '') + '</span>' : Number(p.stock || 0) <= 0 ? '<span class="pill r">Habis · Pre Order</span>' : !(Number(p.price) > 0) ? '<span class="pill g">Harga belum diisi</span>' : ((minStockOf(p) ? isLowStock(p) : p.stock <= 5) ? '<span class="pill y">Stok ' + p.stock + (minStockOf(p) ? ' · Min ' + minStockOf(p) : '') + '</span>' : 'Stok ' + p.stock + (minStockOf(p) ? ' · Min ' + minStockOf(p) : ''))) + '</span>' +
+          '<span>' + (p.holds && p.holds.length ? '<span class="pill y">Stok baru ditahan ' + p.holds.reduce((a, h) => a + Number(h.qty), 0) + '</span> ' : '') + (sellsBelowZero(p) ? '<span class="pill y">Perlu Stok Masuk' + (Number(p.stock || 0) ? ' · Stok ' + p.stock : '') + '</span>' : Number(p.stock || 0) <= 0 ? '<span class="pill r">Habis · Pre Order</span>' : !(Number(p.price) > 0) ? '<span class="pill g">Harga belum diisi</span>' : ((minStockOf(p) ? isLowStock(p) : p.stock <= 5) ? '<span class="pill y">Stok ' + p.stock + (minStockOf(p) ? ' · Min ' + minStockOf(p) : '') + '</span>' : 'Stok ' + p.stock + (minStockOf(p) ? ' · Min ' + minStockOf(p) : ''))) + '</span>' +
           '</button>';
       });
       $('#productGrid').innerHTML = html || '<div class="muted">Produk tidak ditemukan.</div>';
@@ -2834,7 +2900,7 @@ function syncPut_(b) {
           '<small>Kode ' + escapeHtml(p.code) + (Number(p.price) > 0 ? ' · Modal ' + formatRp(p.cost) + ' · Eceran ' + formatRp(minPriceOf(p)) + ' - ' + formatRp(p.price) : ' · Harga belum diisi') + ' · Stok ' + (p.stock || 0) + ' · Min ' + (minStockOf(p) || '-') + '</small>' +
           (Number(p.cost) > 0 ? '' : '<small><span class="pill y">Modal belum diisi</span></small>') +
           (p.holds && p.holds.length ? '<small><span class="pill y">Stok baru ditahan: ' + p.holds.reduce((a, h) => a + Number(h.qty), 0) + ' pcs, modal ' + formatRp(p.holds[0].cost) + ' (' + escapeHtml(p.holds[0].no) + ')</span></small>' : '') +
-          (p.needsInfo ? '<small><span class="pill y">Perlu dilengkapi · catat Stok Masuk (' + escapeHtml(p.quickBy || '') + ')</span></small>' : (p.awaitStock ? '<small><span class="pill y">Menunggu Stok Masuk (' + escapeHtml(p.awaitBy || '') + ')</span></small>' : '')) +
+          (p.pend ? '<small><span class="pill y">Perlu Stok Masuk · ' + (p.pend.why === 'baru' ? 'produk baru dari ' : 'terjual saat stok habis oleh ') + escapeHtml(p.pend.by || '') + '</span></small>' : '') +
           (Number(p.stock || 0) <= 0 ? '<small><span class="pill r">Habis</span></small>' : (isLowStock(p) ? '<small><span class="pill y">Sudah minimum stock</span></small>' : '')) + '</div>' +
           '<div class="q"><button class="action ghost" data-edit-product="' + p.id + '" style="padding:6px 10px;">Ubah</button>' + (p.holds && p.holds.length ? '<button class="action ghost" data-release-hold="' + p.id + '" style="padding:6px 10px;">Aktifkan stok hold</button>' : '') +
           '<button class="x" data-del-product="' + p.id + '">Hapus</button></div>' +
@@ -3052,6 +3118,7 @@ function syncPut_(b) {
       return tx.items.every((it) => refundableQty(tx, it) <= 0);
     }
 
+    const refundedOf = (tx, it) => Number(((tx && tx.refundedQty) || {})[it.id] || 0);
     function renderHistory() {
       renderHistoryRaw();
       const isOwner = !!currentUser && currentUser.role === 'owner';
@@ -3062,6 +3129,7 @@ function syncPut_(b) {
         return '<div class="line">' +
           '<div class="n"><b>' + escapeHtml(tx.no) + '</b><small>' + escapeHtml(tx.date) + ' · ' + escapeHtml(tx.method) + (tx.member ? ' · ' + escapeHtml(tx.member.name) : '') + (tx.cashier ? ' · Kasir ' + escapeHtml(tx.cashier) : '') + (tx.dateEditedBy ? ' · tanggal diubah' : '') + '</small>' +
           (refunded ? '<small class="low">' + (txFullyRefunded(tx) ? 'Direfund penuh' : 'Direfund sebagian') + ' · -' + formatRp(refunded) + '</small>' : '') +
+          (refunded ? '<small style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">' + (tx.items || []).filter((it) => refundedOf(tx, it) > 0).map((it) => '<span class="pill r">' + escapeHtml(it.name) + ' · Refund ' + refundedOf(tx, it) + ' pcs</span>').join('') + '</small>' : '') +
           '</div>' +
           '<div class="q"><b>' + formatRp(tx.total) + '</b>' +
           '<button class="action ghost" data-open-receipt="' + tx.no + '" style="padding:8px 10px;">Buka</button>' +
@@ -3291,7 +3359,7 @@ function syncPut_(b) {
     }
 
     // ===== Pulihkan data dari file cadangan =====
-    const RESTORE_COUNTERS = ['seq', 'pid', 'poseq', 'rqseq', 'opseq', 'cseq', 'koseq', 'bkseq', 'jseq', 'sseq', 'bseq', 'rseq', 'afseq', 'actseq'];
+    const RESTORE_COUNTERS = ['seq', 'pid', 'poseq', 'rqseq', 'opseq', 'cseq', 'koseq', 'bkseq', 'jseq', 'sseq', 'bseq', 'rseq', 'afseq', 'actseq', 'ereqseq'];
     function restoreSummary(d) {
       const n = (k) => (Array.isArray(d[k]) ? d[k].length : 0);
       const act = Array.isArray(d.activity) && d.activity.length ? d.activity[d.activity.length - 1].ts : 0;
@@ -3304,7 +3372,7 @@ function syncPut_(b) {
       if (backupFirst) downloadBackup();
       const cur = state, next = structuredClone(defaultState);
       Object.keys(d).forEach((k) => { if (!['sync', 'auth', 'opDraft'].includes(k)) next[k] = structuredClone(d[k]); });
-      ['products', 'history', 'members', 'stockHistory', 'debts', 'users', 'preorders', 'requests', 'opnames', 'pointLog', 'refunds', 'closings', 'shiftOpens', 'stockOuts', 'journals', 'supReturns', 'affiliates', 'affPaid', 'activity', 'deletedTx', 'deletedRefunds', 'deletedOpens', 'deletedClosings'].forEach((k) => { if (!Array.isArray(next[k])) next[k] = []; });
+      ['products', 'history', 'members', 'stockHistory', 'debts', 'users', 'preorders', 'requests', 'opnames', 'pointLog', 'refunds', 'closings', 'shiftOpens', 'stockOuts', 'journals', 'supReturns', 'affiliates', 'affPaid', 'activity', 'deletedTx', 'deletedRefunds', 'deletedOpens', 'deletedClosings', 'expenseReqs'].forEach((k) => { if (!Array.isArray(next[k])) next[k] = []; });
       // penghitung nomor: ambil yang terbesar agar nomor baru tidak bentrok dengan arsip di Google Sheets
       RESTORE_COUNTERS.forEach((k) => { next[k] = Math.max(Number(d[k]) || 1, Number(cur[k]) || 1); });
       // pengaturan sinkron milik perangkat ini dipertahankan; sinkron antar perangkat diputus
@@ -3630,13 +3698,14 @@ function syncPut_(b) {
       const items = [];
       txs.forEach((t) => (t.items || []).forEach((it) => {
         const q = Number(it.qty || 0), pr = Number(it.price || 0), sub = q * pr, cost = Number(it.cost || 0) * q;
-        const row = [t.no, t.date, it.name, q, pr, Number(it.disc || 0) * q, sub];
+        const rfq = refundedOf(t, it);
+        const row = [t.no, t.date, it.name, q, pr, Number(it.disc || 0) * q, sub, rfq > 0 ? { tag: 'Refund ' + rfq + ' pcs', n: rfq } : '-'];
         if (showCost) row.push(Number(it.cost || 0) > 0 ? cost : '-', Number(it.cost || 0) > 0 ? sub - cost : '-', Number(it.cost || 0) > 0 && sub > 0 ? ((sub - cost) / sub * 100).toFixed(1).replace('.', ',') + '%' : '-');
         items.push(row);
       }));
       const sumCol = (c) => items.reduce((a, r) => a + (typeof r[c] === 'number' ? r[c] : 0), 0);
-      st.item = { title: 'Rincian per item', head: ['No', 'Waktu', 'Produk', 'Qty', 'Harga', 'Diskon item', 'Subtotal'].concat(showCost ? ['Modal', 'Margin (Rp)', 'Margin (%)'] : []), num: showCost ? [3, 4, 5, 6, 7, 8, 9] : [3, 4, 5, 6],
-        rows: items, foot: ['Jumlah', items.length + ' baris', '', sumCol(3), '', sumCol(5), sumCol(6)].concat(showCost ? [sumCol(7), sumCol(8), ''] : []) };
+      st.item = { title: 'Rincian per item', head: ['No', 'Waktu', 'Produk', 'Qty', 'Harga', 'Diskon item', 'Subtotal', 'Refund'].concat(showCost ? ['Modal', 'Margin (Rp)', 'Margin (%)'] : []), num: showCost ? [3, 4, 5, 6, 8, 9, 10] : [3, 4, 5, 6],
+        rows: items, foot: ['Jumlah', items.length + ' baris', '', sumCol(3), '', sumCol(5), sumCol(6), items.reduce((a, r) => a + (r[7] && r[7].n ? r[7].n : 0), 0) + ' pcs'].concat(showCost ? [sumCol(8), sumCol(9), ''] : []) };
       st.rf = { title: 'Refund', head: ['No', 'Waktu', 'Transaksi asal', 'Kasir', 'Metode', 'Jumlah'], num: [5],
         rows: rfs.map((r) => [r.no, r.date, r.txNo || '', r.cashier || '', r.method || '', Number(r.amount || 0)]),
         foot: ['Jumlah', rfs.length + ' refund', '', '', '', rfs.reduce((a, r) => a + Number(r.amount || 0), 0)] };
@@ -3647,6 +3716,7 @@ function syncPut_(b) {
       return st;
     }
     function rawCell(v, isNum) {
+      if (v && typeof v === 'object' && v.tag) return '<td><span class="pill r">' + escapeHtml(v.tag) + '</span></td>';
       if (isNum && typeof v === 'number') return '<td class="num">' + (v < 0 ? '-' : '') + formatRp(Math.abs(v)).replace('Rp', 'Rp ') + '</td>';
       return '<td' + (isNum ? ' class="num"' : '') + '>' + escapeHtml(v) + '</td>';
     }
@@ -3673,7 +3743,8 @@ function syncPut_(b) {
     function rawCsv(id, key) {
       const t = rawStore[id] && rawStore[id][key];
       if (!t) return;
-      const lines = [t.head.map(csvQ).join(';')].concat(t.rows.map((r) => r.map(csvQ).join(';')));
+      const plain = (v) => (v && typeof v === 'object' && v.tag ? v.tag : v);
+      const lines = [t.head.map(csvQ).join(';')].concat(t.rows.map((r) => r.map((v) => csvQ(plain(v))).join(';')));
       downloadCsv('rincian-' + key + '-' + id + '.csv', lines);
     }
     function wireRaw(box) {
@@ -4394,8 +4465,7 @@ function syncPut_(b) {
           } else if (product) {
             product.stock = Number(product.stock || 0) + Number(item.qty);
             if (supplier && !product.supplier) product.supplier = supplier;
-            delete product.needsInfo;
-            delete product.awaitStock;
+            delete product.pend;
             if (item.cost > 0) product.cost = Number(item.cost);
             if (item.price > 0) {
               product.price = Number(item.price);
@@ -4701,6 +4771,7 @@ function syncPut_(b) {
       });
       const delMark = (r) => (r.delAt ? { Status: 'Dihapus', 'Dihapus Pada': r.delAt, 'Dihapus Oleh': r.delBy || '' } : {});
       (state.shiftOpens || []).concat((state.deletedOpens || []).filter((d) => !(state.shiftOpens || []).some((x) => x.no === d.no))).forEach((o) => add('buka_kasir', o.no, Object.assign({ No: o.no, Tanggal: o.date, Kasir: o.userName, 'Modal Awal': o.opening, 'Kas Shift Sebelumnya': o.expectedCarry, Selisih: o.diff, Catatan: o.note || '', 'Ditutup Dengan': o.closedNo || '' }, delMark(o))));
+      state.expenseReqs.forEach((r) => add('pengajuan', r.no, { No: r.no, 'Tanggal Pengeluaran': r.day, Diajukan: r.date, Pengaju: r.by, Kategori: BIAYA_CATS[r.cat] || r.cat, Nominal: r.amount, Keterangan: r.note, Status: r.status === 'disetujui' ? 'Disetujui' : (r.status === 'ditolak' ? 'Ditolak' : 'Menunggu'), 'Diputuskan Oleh': r.decidedBy || '', 'Waktu Putusan': r.decidedAt || '', 'Catatan Putusan': r.decisionNote || '', 'Dibayar Dari': r.payFrom ? (r.payFrom === '1-1100' ? 'Kas' : 'Bank') : '', 'No Biaya': r.biayaNo || '' }));
       state.stockOuts.forEach((o) => add('stok_keluar', o.no, { No: o.no, Tanggal: o.date, Kode: o.code || '', Produk: o.name, Qty: o.qty, 'Modal Satuan': o.cost, Nilai: o.value, Alasan: SO_REASON[o.reason] || o.reason, Catatan: o.note || '', 'Dicatat oleh': o.by || '' }));
       state.members.forEach((m) => add('member', m.id, { Nama: m.name, Telepon: m.phone, 'Tgl Lahir': m.dob || '', 'Batas Hutang': Number(m.limit || 0), Poin: Number(m.points || 0) }));
       const txAll = state.history.concat((state.deletedTx || []).filter((d) => !state.history.some((h) => h.no === d.no)));
@@ -4712,7 +4783,7 @@ function syncPut_(b) {
         No: tx.no, Tanggal: tx.date, Hari: tx.day || '', Kasir: tx.cashier || '', Metode: tx.method, Kode: it.code || '', Produk: it.name,
         Qty: it.qty, Harga: it.price, Subtotal: Number(it.qty) * Number(it.price || 0), Modal: Number(it.cost || 0) * Number(it.qty),
         'Harga Normal': Number(it.listPrice || it.price || 0), 'Diskon Item': Number(it.disc || 0) * Number(it.qty)
-      }, delMark(tx)))));
+      }, refundedOf(tx, it) > 0 ? { 'Qty Refund': refundedOf(tx, it) } : {}, delMark(tx)))));
       state.preorders.forEach((po) => {
         add('pre_order', po.no, {
           No: po.no, Tanggal: po.date, Hari: po.day || '', Kasir: po.cashier || '', Pelanggan: po.customer.name, Telepon: po.customer.phone || '',
@@ -4865,7 +4936,7 @@ function syncPut_(b) {
     // Snapshot terenkripsi disimpan di Drive lewat Apps Script. Tiap perangkat menggabungkan (3 arah: dasar, lokal, server).
     const S2_COLLS = [
       ['products', (r) => r.id, ['stock']], ['members', (r) => r.id, ['points']], ['history', (r) => r.no, []],
-      ['refunds', (r) => r.no, []], ['deletedTx', (r) => r.no, []], ['deletedRefunds', (r) => r.no, []], ['deletedOpens', (r) => r.no, []], ['deletedClosings', (r) => r.no, []], ['debts', (r) => r.id, ['credit']], ['stockHistory', (r) => r.no || r.uid, ['returnedValue']],
+      ['refunds', (r) => r.no, []], ['deletedTx', (r) => r.no, []], ['deletedRefunds', (r) => r.no, []], ['deletedOpens', (r) => r.no, []], ['deletedClosings', (r) => r.no, []], ['expenseReqs', (r) => r.no, []], ['debts', (r) => r.id, ['credit']], ['stockHistory', (r) => r.no || r.uid, ['returnedValue']],
       ['supReturns', (r) => r.no, []], ['closings', (r) => r.no, []], ['journals', (r) => r.no || r.id, []],
       ['preorders', (r) => r.no || r.id, []], ['requests', (r) => r.no || r.id, []], ['opnames', (r) => r.no || r.id, []],
       ['shiftOpens', (r) => r.no, []], ['stockOuts', (r) => r.no, []], ['users', (r) => r.id, []],
@@ -5031,6 +5102,7 @@ function syncPut_(b) {
       S2_COLLS.forEach(([c]) => { state[c] = M.cols[c]; });
       S2_SET.forEach((k) => { if (M.set[k] !== undefined) state[k] = M.set[k]; });
       state.sync.s2.setU = M.setU || {};
+      migratePend();
     }
     function s2PhotoUrls() {
       const o = {};
@@ -7244,8 +7316,8 @@ function syncPut_(b) {
         const p = getProductById(id);
         if (!p) return;
         p.stock = Number(p.stock || 0) - qty;
-        if (cartAllow[id] && p.stock < 0 && !p.awaitStock) {
-          p.awaitStock = true; p.awaitBy = currentUser.name; p.awaitAt = nowLabel();
+        if (cartAllow[id] && p.stock < 0 && !p.pend) {
+          p.pend = { why: 'habis', by: currentUser.name, at: nowLabel() };
           logAct('Jual stok diambil', 'Produk', p.name, 'Stok 0; dijual langsung oleh ' + currentUser.name + '. Perlu dicatat di Stok Masuk.');
         }
       });
@@ -7332,6 +7404,7 @@ function syncPut_(b) {
           L.push(k.lr(item.qty + ' x ' + formatRp(item.listPrice), formatRp(item.qty * item.listPrice)));
           L.push(k.lr('  Diskon item', '-' + formatRp(item.qty * item.disc)));
         } else L.push(k.lr(item.qty + ' x ' + formatRp(item.price), formatRp(item.qty * item.price)));
+        if (refundedOf(tx, item) > 0) L.push('  [REFUND ' + refundedOf(tx, item) + ' pcs]');
       });
       L.push(k.dash);
       L.push(k.lr('Subtotal', formatRp(tx.sub)));
@@ -7951,7 +8024,7 @@ function syncPut_(b) {
       const prev = sel.value;
       let html = '<option value="owner">Administrator</option>';
       state.users.filter((u) => u.active !== false).forEach((u) => {
-        html += '<option value="' + escapeHtml(String(u.id)) + '">' + escapeHtml(u.name) + (isViewerAcc(u) ? ' (Owner)' : ' (Kasir)') + '</option>';
+        html += '<option value="' + escapeHtml(String(u.id)) + '">' + escapeHtml(u.name) + (isViewerAcc(u) ? ' (Owner)' : (u.role === 'staff' ? ' (Staff)' : ' (Kasir)')) + '</option>';
       });
       sel.innerHTML = html;
       if (prev && Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev;
@@ -7982,7 +8055,7 @@ function syncPut_(b) {
             $('#pinInput').value = '';
             return;
           }
-          enterApp({ role: isViewerAcc(u) ? 'viewer' : 'kasir', name: u.name, id: u.id });
+          enterApp({ role: isViewerAcc(u) ? 'viewer' : (u.role === 'staff' ? 'staff' : 'kasir'), name: u.name, id: u.id });
           return;
         }
       }
@@ -8004,6 +8077,11 @@ function syncPut_(b) {
       applyAccess();
       renderProductGrid();
       if (isViewer()) { const lb = document.querySelector('nav button[data-tab="laporan"]'); if (lb) lb.click(); }
+      if (currentUser.role === 'staff') { const pb = document.querySelector('nav button[data-tab="pengajuan"]'); if (pb) pb.click(); }
+      if (currentUser.role === 'owner') {
+        const n = state.expenseReqs.filter((r) => r.status === 'menunggu').length;
+        if (n) showToast('Ada ' + n + ' pengajuan pengeluaran menunggu persetujuan.');
+      }
     }
 
     // ===== Menu per kategori =====
@@ -8011,6 +8089,7 @@ function syncPut_(b) {
       ['Penjualan', '🛒', ['kasir', 'tutup', 'riwayat', 'preorder', 'online', 'request']],
       ['Produk & Stok', '📦', ['produk', 'stok', 'stokout', 'opname']],
       ['Pelanggan', '👥', ['member', 'broadcast', 'afiliator', 'piutang']],
+      ['Pengeluaran', '🧾', ['pengajuan']],
       ['Keuangan', '💰', ['laporan', 'produktivitas', 'biaya', 'jurnal']],
       ['Pengaturan', '⚙️', ['pengaturan']]
     ];
@@ -8034,7 +8113,7 @@ function syncPut_(b) {
       document.querySelectorAll('nav button[role="tab"]').forEach((b) => {
         b.classList.toggle('hide', !canAccess(b.dataset.tab));
       });
-      $('#whoami').textContent = owner ? 'Administrator' : (isViewer() ? currentUser.name + ' (Owner)' : currentUser.name + ' (Kasir)');
+      $('#whoami').textContent = owner ? 'Administrator' : (isViewer() ? currentUser.name + ' (Owner)' : (currentUser.role === 'staff' ? currentUser.name + ' (Staff)' : currentUser.name + ' (Kasir)'));
       $('#viewerBar').classList.toggle('hide', !isViewer());
       applyViewerLock();
       $('#txDateRow').classList.toggle('hide', !owner);
@@ -8097,7 +8176,7 @@ function syncPut_(b) {
     function renderCashiers() {
       const html = state.users.map((u) => {
         return '<div class="line">' +
-          '<div class="n"><b>' + escapeHtml(u.name) + '</b><small>' + (isViewerAcc(u) ? 'Owner · hanya lihat · ' : 'Kasir · ') + (u.active === false ? 'Nonaktif' : 'Aktif') + '</small></div>' +
+          '<div class="n"><b>' + escapeHtml(u.name) + '</b><small>' + (isViewerAcc(u) ? 'Owner · hanya lihat · ' : (u.role === 'staff' ? 'Staff · pengajuan pengeluaran · ' : 'Kasir · ')) + (u.active === false ? 'Nonaktif' : 'Aktif') + '</small></div>' +
           '<div class="q">' +
           '<button class="action ghost" data-cashier-pin="' + u.id + '" style="padding:6px 10px;">Reset PIN</button>' +
           '<button class="action ghost" data-cashier-toggle="' + u.id + '" style="padding:6px 10px;">' + (u.active === false ? 'Aktifkan' : 'Nonaktifkan') + '</button>' +
@@ -8127,7 +8206,7 @@ function syncPut_(b) {
         $('#cashierMsg').textContent = 'PIN kasir tidak boleh sama dengan PIN administrator.';
         return;
       }
-      state.users.push({ id: Date.now(), name, pin, active: true, role: $('#cashierRole').value === 'owner' ? 'viewer' : 'kasir' });
+      state.users.push({ id: Date.now(), name, pin, active: true, role: $('#cashierRole').value === 'owner' ? 'viewer' : ($('#cashierRole').value === 'staff' ? 'staff' : 'kasir') });
       saveState();
       $('#cashierName').value = '';
       $('#cashierPin').value = '';
@@ -9313,6 +9392,100 @@ function syncPut_(b) {
         '<div class="q"><b>' + formatRp(j.amount) + '</b><button class="lnk" data-in-del="' + j.id + '">Hapus</button></div></div>').join('') || '<div class="muted">Belum ada pendapatan lain pada bulan ini.</div>';
     }
 
+    // ===== Pengajuan pengeluaran operasional (staff mengajukan, Administrator menyetujui) =====
+    const ER_STATUS = { menunggu: ['Menunggu', 'y'], disetujui: ['Disetujui', 'g'], ditolak: ['Ditolak', 'r'] };
+    let erOpenNo = null;
+    function renderExpenseReqs() {
+      if (!$('#erList')) return;
+      const staff = !!currentUser && currentUser.role === 'staff', owner = !!currentUser && currentUser.role === 'owner', all = seesAll();
+      const pending = state.expenseReqs.filter((r) => r.status === 'menunggu');
+      const btn = document.querySelector('nav button[data-tab="pengajuan"]');
+      if (btn) btn.textContent = 'Pengajuan Pengeluaran' + (owner && pending.length ? ' (' + pending.length + ')' : '');
+      $('#erFormBox').classList.toggle('hide', !staff);
+      $('#erTitle').textContent = staff ? 'Pengajuan saya' : 'Pengajuan pengeluaran';
+      if (!$('#erCat').options.length) $('#erCat').innerHTML = Object.keys(BIAYA_CATS).map((k) => '<option value="' + k + '">' + escapeHtml(BIAYA_CATS[k]) + '</option>').join('');
+      if (!$('#erDate').value) $('#erDate').value = localISODate();
+      $('#erDate').max = localISODate();
+      const mine = (r) => all || (!!currentUser && String(r.byId) === String(currentUser.id));
+      const list = state.expenseReqs.filter(mine).filter((r) => !$('#erStatus').value || r.status === $('#erStatus').value).sort((a, b) => Number(b.ts) - Number(a.ts));
+      const sum = (st) => state.expenseReqs.filter(mine).filter((r) => r.status === st).reduce((a, r) => a + Number(r.amount || 0), 0);
+      const cnt = (st) => state.expenseReqs.filter(mine).filter((r) => r.status === st).length;
+      const stat = (l, v) => '<div class="stat"><span>' + l + '</span><b>' + v + '</b></div>';
+      $('#erStats').innerHTML = stat('Menunggu', cnt('menunggu') + ' · ' + formatRp(sum('menunggu'))) + stat('Disetujui', cnt('disetujui') + ' · ' + formatRp(sum('disetujui'))) + stat('Ditolak', cnt('ditolak'));
+      $('#erList').innerHTML = list.length ? list.map((r) => {
+        const st = ER_STATUS[r.status] || ER_STATUS.menunggu;
+        const exists = r.biayaNo ? state.journals.some((j) => j.no === r.biayaNo) : false;
+        return '<div class="line"><div class="n"><b>' + escapeHtml(BIAYA_CATS[r.cat] || r.cat) + ' · ' + formatRp(r.amount) + '</b>' +
+          '<small>' + escapeHtml(r.no) + ' · ' + escapeHtml(r.by) + ' · diajukan ' + escapeHtml(r.date) + '</small>' +
+          '<small>Tanggal pengeluaran ' + escapeHtml(r.day) + '</small><small>' + escapeHtml(r.note) + '</small>' +
+          (r.status !== 'menunggu' ? '<small>' + (r.status === 'disetujui' ? 'Disetujui' : 'Ditolak') + ' oleh ' + escapeHtml(r.decidedBy || '') + ' · ' + escapeHtml(r.decidedAt || '') + (r.payFrom ? ' · dibayar dari ' + (r.payFrom === '1-1100' ? 'Kas' : 'Bank') : '') + (r.decisionNote ? ' · ' + escapeHtml(r.decisionNote) : '') + (r.status === 'disetujui' && r.biayaNo ? ' · ' + escapeHtml(r.biayaNo) + (exists ? '' : ' (biaya sudah dihapus)') : '') + '</small>' : '') +
+          '</div><div class="q" style="flex-direction:column; align-items:flex-end; gap:6px;"><span class="pill ' + st[1] + '">' + st[0] + '</span>' +
+          (r.status === 'menunggu' && owner ? '<button class="action ghost" data-er-review="' + escapeHtml(r.no) + '" style="padding:6px 10px;">Tinjau</button>' : '') +
+          (r.status === 'menunggu' && staff && String(r.byId) === String(currentUser.id) ? '<button class="action ghost" data-er-cancel="' + escapeHtml(r.no) + '" style="padding:6px 10px;">Batalkan</button>' : '') + '</div></div>';
+      }).join('') : '<div class="muted">Belum ada pengajuan.</div>';
+    }
+    function erSubmit() {
+      const msg = $('#erMsg');
+      msg.textContent = '';
+      if (!currentUser || currentUser.role !== 'staff') return;
+      const day = $('#erDate').value, cat = $('#erCat').value, amount = Math.round(cleanNum($('#erAmount').value)), note = $('#erNote').value.trim();
+      if (!day || day > localISODate()) { msg.textContent = 'Tanggal pengeluaran tidak valid atau di masa depan.'; return; }
+      if (!BIAYA_CATS[cat]) { msg.textContent = 'Pilih kategori.'; return; }
+      if (!(amount > 0)) { msg.textContent = 'Isi nominal lebih dari 0.'; return; }
+      if (note.length < 3) { msg.textContent = 'Isi keterangan keperluan pengeluaran.'; return; }
+      const r = { no: nextNo('PGJ', 'ereqseq'), date: nowLabel(), day, ts: Date.now(), by: currentUser.name, byId: currentUser.id, cat, amount, note, status: 'menunggu' };
+      state.expenseReqs.push(r);
+      logAct('Ajukan', 'Pengajuan pengeluaran', r.no, formatRp(amount) + ' · ' + (BIAYA_CATS[cat] || cat) + ' · ' + note);
+      saveState();
+      $('#erAmount').value = ''; $('#erNote').value = '';
+      renderExpenseReqs();
+      showToast('Pengajuan ' + r.no + ' terkirim. Menunggu persetujuan Administrator.');
+    }
+    function erCancel(no) {
+      const r = state.expenseReqs.find((x) => x.no === no);
+      if (!r || r.status !== 'menunggu' || !currentUser || currentUser.role !== 'staff' || String(r.byId) !== String(currentUser.id)) return;
+      askDel({
+        title: 'Batalkan pengajuan ' + no + '?', body: formatRp(r.amount) + ' · ' + r.note, yes: 'Batalkan pengajuan', safe: true,
+        onYes: () => { state.expenseReqs = state.expenseReqs.filter((x) => x !== r); logAct('Batalkan', 'Pengajuan pengeluaran', no, 'Dibatalkan oleh pengaju'); saveState(); renderExpenseReqs(); }
+      });
+    }
+    function erReview(no) {
+      const r = state.expenseReqs.find((x) => x.no === no);
+      if (!r || r.status !== 'menunggu' || !currentUser || currentUser.role !== 'owner') return;
+      erOpenNo = no;
+      $('#erdTitle').textContent = 'Pengajuan ' + no;
+      $('#erdBody').textContent = r.by + ' · diajukan ' + r.date + '\n' + (BIAYA_CATS[r.cat] || r.cat) + ' · ' + formatRp(r.amount) + '\nTanggal pengeluaran ' + r.day + '\n' + r.note;
+      $('#erdPay').value = '1-1100'; $('#erdNote').value = ''; $('#erdErr').textContent = '';
+      $('#erDialog').showModal();
+    }
+    function erDecide(approve) {
+      const r = state.expenseReqs.find((x) => x.no === erOpenNo);
+      if (!r || r.status !== 'menunggu' || !currentUser || currentUser.role !== 'owner') { $('#erDialog').close(); return; }
+      const note = $('#erdNote').value.trim();
+      if (!approve && note.length < 3) { $('#erdErr').textContent = 'Isi alasan penolakan.'; return; }
+      r.decidedBy = currentUser.name; r.decidedAt = nowLabel(); r.decidedTs = Date.now(); r.decisionNote = note;
+      if (approve) {
+        const from = $('#erdPay').value;
+        // sama persis dengan pencatatan biaya manual (nomor BY urut, baris jurnal debit/kredit)
+        const seq = state.journals.reduce((m, j) => (j.kind === 'biaya' ? Math.max(m, parseInt(String(j.no).replace(/\D/g, ''), 10) || 0) : m), 0) + 1;
+        const no = 'BY-' + String(seq).padStart(4, '0');
+        state.journals.push({
+          id: Date.now(), no, kind: 'biaya', cat: r.cat, from, amount: r.amount, date: r.day,
+          memo: BIAYA_CATS[r.cat] + ' · ' + r.note + ' (pengajuan ' + r.no + ' oleh ' + r.by + ')',
+          lines: [{ acc: r.cat, debit: r.amount, credit: 0 }, { acc: from, debit: 0, credit: r.amount }],
+          by: currentUser.name, byId: currentUser.id, ts: Date.now(), reqNo: r.no, reqBy: r.by
+        });
+        r.status = 'disetujui'; r.payFrom = from; r.biayaNo = no;
+      } else r.status = 'ditolak';
+      logAct(approve ? 'Setujui' : 'Tolak', 'Pengajuan pengeluaran', r.no, formatRp(r.amount) + ' · ' + r.by + (note ? ' · ' + note : ''));
+      saveState();
+      $('#erDialog').close();
+      renderAll();
+      renderExpenseReqs();
+      if (typeof renderBiaya === 'function') renderBiaya();
+      showToast(approve ? 'Disetujui dan dicatat sebagai biaya ' + r.biayaNo + '.' : 'Pengajuan ditolak.');
+    }
+
     function saveBiaya() {
       const err = $('#byMsg');
       err.style.color = '';
@@ -9973,6 +10146,16 @@ function syncPut_(b) {
         if (periodMode === 'mingguan' || periodMode === 'bulanan') renderPeriod();
         if (!$('#rpRange').classList.contains('hide')) renderRange();
       });
+      $('#erSubmit').addEventListener('click', erSubmit);
+      $('#erStatus').addEventListener('change', renderExpenseReqs);
+      $('#erList').addEventListener('click', (e) => {
+        const rv = e.target.closest('[data-er-review]'), cn = e.target.closest('[data-er-cancel]');
+        if (rv) erReview(rv.dataset.erReview);
+        if (cn) erCancel(cn.dataset.erCancel);
+      });
+      $('#erdOk').addEventListener('click', () => erDecide(true));
+      $('#erdNo').addEventListener('click', () => erDecide(false));
+      $('#erdCancel').addEventListener('click', () => $('#erDialog').close());
       $('#seSave').addEventListener('click', saveShiftEdit);
       ['#seOpenAt', '#seCloseAt'].forEach((sel) => $(sel).addEventListener('input', seTimeCheck));
       $('#seCancel').addEventListener('click', () => { seReopen = false; $('#shiftEditDialog').close(); });
@@ -10247,6 +10430,7 @@ function syncPut_(b) {
           document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === tab));
           document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
           if (tab === 'laporan') renderReport();
+          if (tab === 'pengajuan') renderExpenseReqs();
           if (tab === 'pengaturan') renderCashiers();
           if (tab === 'piutang') renderDebts();
           if (tab === 'tutup') renderShift();
@@ -10303,6 +10487,7 @@ function syncPut_(b) {
       renderStockHistory();
       renderStockDraft();
       renderReport();
+      renderExpenseReqs();
       $('#storeName').value = state.store;
     }
 
